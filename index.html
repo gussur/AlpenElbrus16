@@ -158,16 +158,21 @@
         const scriptUrl = "https://script.google.com/macros/s/AKfycbx0OWls0EDelWM426Abh6f6S_R_eqwhITEhN4qC_CAJUMBf5_hSfiEUumFPx1QNq39bTw/exec"; 
         const folderId = "1DH74vGbYOtGx92KbZZyWu2woY9vRC2IR";
 
-        const swiper = new Swiper(".mySwiper", {
-            loop: true,
-            spaceBetween: 30,
-            centeredSlides: true,
-            autoplay: { delay: 3500, disableOnInteraction: false },
-            pagination: { el: ".swiper-pagination", clickable: true },
-            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
-            observer: true,
-            observeParents: true,
-        });
+        // Swiper dibuat SETELAH foto dimuat. Kalau dibuat saat isinya baru
+        // placeholder "Memuat foto...", mode loop rusak dan slider macet
+        // setelah foto terakhir.
+        let swiper = null;
+        function initSwiper() {
+            if (swiper) swiper.destroy(true, true);
+            swiper = new Swiper(".mySwiper", {
+                loop: true,
+                spaceBetween: 30,
+                centeredSlides: true,
+                autoplay: { delay: 3500, disableOnInteraction: false },
+                pagination: { el: ".swiper-pagination", clickable: true },
+                navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+            });
+        }
 
         async function loadGDrivePhotos() {
             try {
@@ -194,6 +199,7 @@
                         `;
                         wrapper.appendChild(slide);
                     });
+                    initSwiper();
                 } else {
                     document.getElementById("slider-wrapper").innerHTML = `<div class="swiper-slide py-16 text-red-500 text-center">Gagal memuat foto: ${result.message || 'Folder kosong'}</div>`;
                 }
